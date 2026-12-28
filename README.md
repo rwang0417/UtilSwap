@@ -9,7 +9,7 @@ For the WoW 1.12 client (vanilla: Turtle WoW, OctoWoW and similar servers).
 
 1. Unzip and put the **`UtilSwap`** folder into `World of Warcraft\Interface\AddOns\`. Inside it you should see `UtilSwap.toc`.
    - Got the zip from a friend: the folder inside is already called `UtilSwap`, just copy it.
-   - Downloaded from GitHub (green **Code** button > **Download ZIP**): the folder is called `utilswap-main`; rename it to `UtilSwap`.
+   - Downloaded from GitHub (green **Code** button > **Download ZIP**): the folder is called `UtilSwap-main`; rename it to `UtilSwap`.
 2. Start the game and tick UtilSwap in the AddOns list on the character screen.
 
 ## Set up
@@ -53,7 +53,7 @@ Commands: `/us config`, `/us` (status), `/us <set>`, `/us back`, `/us new <set>`
 
 1. 解压后把 **`UtilSwap`** 文件夹放进 `World of Warcraft\Interface\AddOns\`，打开后能看到 `UtilSwap.toc` 就对了。
    - 朋友发的压缩包：里面的文件夹已经叫 `UtilSwap`，直接复制进去。
-   - 从 GitHub 下载（绿色 **Code** 按钮 > **Download ZIP**）：文件夹叫 `utilswap-main`，要改名成 `UtilSwap`。
+   - 从 GitHub 下载（绿色 **Code** 按钮 > **Download ZIP**）：文件夹叫 `UtilSwap-main`，要改名成 `UtilSwap`。
 2. 进游戏，在角色选择界面的插件列表里勾上 UtilSwap。
 
 ### 设置
@@ -96,7 +96,7 @@ Commands: `/us config`, `/us` (status), `/us <set>`, `/us back`, `/us new <set>`
 
 1. 압축을 풀고 **`UtilSwap`** 폴더를 `World of Warcraft\Interface\AddOns\` 안에 넣으세요. 폴더 안에 `UtilSwap.toc` 가 보이면 맞습니다.
    - 친구에게 받은 압축 파일: 안의 폴더 이름이 이미 `UtilSwap` 이므로 그대로 복사하면 됩니다.
-   - GitHub 에서 받은 경우 (초록색 **Code** 버튼 > **Download ZIP**): 폴더 이름이 `utilswap-main` 이니 `UtilSwap` 으로 바꾸세요.
+   - GitHub 에서 받은 경우 (초록색 **Code** 버튼 > **Download ZIP**): 폴더 이름이 `UtilSwap-main` 이니 `UtilSwap` 으로 바꾸세요.
 2. 게임을 켜고 캐릭터 선택 화면의 애드온(AddOns) 목록에서 UtilSwap 을 체크하세요.
 
 ### 설정
