@@ -1,6 +1,6 @@
 -- UtilSwap: one click / one key to put on a gear set (riding, skinning, fishing, fire
 -- resistance, a backup weapon...) and one click back to the gear you had on.
--- WoW 1.12 client (vanilla, Turtle WoW / OctoWoW), Lua 5.0.
+-- WoW 1.12 client (Turtle WoW and other vanilla servers), Lua 5.0.
 --
 -- Set up in game: /us config  (or /us help). Everything is stored per character.
 --
@@ -97,7 +97,7 @@ end
 
 -- first unlocked bag slot holding an item; match is "name", "istr" or "id"
 -- skip: optional table of "bag:slot" keys already taken this round (two copies of one
--- item, e.g. two Zulian Slicers). An unlocked copy is preferred over a locked one.
+-- item, e.g. two identical one-hand weapons). An unlocked copy is preferred over a locked one.
 local function FindInBags(how, value, skip)
   local lb, ls, ll
   for bag = 0, 4 do
@@ -654,7 +654,7 @@ function US.ToggleSet(set)
   if US.IsOn(set) then
     local prev = DB.prev
     DB.prev = nil
-    -- turning any set off always goes straight back to combat gear (Bryan's choice)
+    -- turning any set off always goes straight back to combat gear
     US.Back()
   else
     if Busy() then return end

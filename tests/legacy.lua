@@ -1,7 +1,7 @@
--- emulates UtilSwap <=1.10 defaults and Abao migrations, so old tests keep their meaning
+-- emulates the defaults and per-character migrations of UtilSwap <= 1.10, so old tests keep their meaning
 local DEFAULT_SETS = { skin = { "Gardening Gloves", "Shadowforge Skinner" }, ride = { "Carrot on a Stick" } }
-local CHAR_DEFAULTS = { Abao = { ride = { "Primalist's Gloves", "Walking Boots" }, skin = { "Finkle's Skinner", "Zulian Slicer" } } }
-local CHAR_REMOVALS = { Abao = { skin = { "Gardening Gloves", "Shadowforge Skinner" } } }
+local CHAR_DEFAULTS = { Legacy = { ride = { "Primalist's Gloves", "Walking Boots" }, skin = { "Finkle's Skinner", "Zulian Slicer" } } }
+local CHAR_REMOVALS = { Legacy = { skin = { "Gardening Gloves", "Shadowforge Skinner" } } }
 local function lower(s) return s and string.lower(s) or "" end
 function legacy()
   local DB
@@ -41,9 +41,9 @@ function legacy()
       for _, n in ipairs(names) do table.insert(all, n) end
       defaults[set] = all
     end
-    -- Abao 2026-12-20: skinning = two Zulian Slicers (Finkle's Skinner goes to the bank)
-    if UnitName("player") == "Abao" and not DB.seenDefaults["abao:dualzulian"] then
-      DB.seenDefaults["abao:dualzulian"] = true
+    -- 1.9: skinning = two one-hand skinning weapons
+    if UnitName("player") == "Legacy" and not DB.seenDefaults["legacy:dualzulian"] then
+      DB.seenDefaults["legacy:dualzulian"] = true
       DB.seenDefaults["skin:zulian slicer"] = true
       DB.seenDefaults["skin:finkle's skinner"] = true
       DB.seenDefaults["-skin:shadowforge skinner"] = true
@@ -58,10 +58,9 @@ function legacy()
       DB.seenDefaults["icon3:skin"] = true
     end
     if type(DB.strip) ~= "table" then DB.strip = {} end
-    -- Abao 2026-12-22: Nefarian hunter call -> take bow and both melee weapons off
-    -- instead of wearing a backup gun and two-hander
-    if UnitName("player") == "Abao" and not DB.seenDefaults["abao:nefstrip"] then
-      DB.seenDefaults["abao:nefstrip"] = true
+    -- 1.10: a weapons-off set replaces the backup-weapon set
+    if UnitName("player") == "Legacy" and not DB.seenDefaults["legacy:nefstrip"] then
+      DB.seenDefaults["legacy:nefstrip"] = true
       DB.seenDefaults["nef:daryl's hunting rifle"] = true
       DB.seenDefaults["nef:archeus"] = true
       if type(DB.retired) ~= "table" then DB.retired = {} end

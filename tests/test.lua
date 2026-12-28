@@ -307,7 +307,7 @@ cmd("del skin Shadowforge Skinner") fire("VARIABLES_LOADED") check(table.getn(Ut
 UtilSwapDB={} fire("VARIABLES_LOADED") check(UtilSwapDB.sets.skin[2]=="Shadowforge Skinner","fresh char gets both defaults")
 -- icon
 reset() inv[16]=L(19854) bags[2][7]=L(60896)
-UtilSwapDB={saved={},sets={ride={"Carrot on a Stick"},skin={"Gardening Gloves"}},bar={},seenDefaults={["skin:gardening gloves"]=true,["abao:dualzulian"]=true,["abao:nefstrip"]=true,["ride:carrot on a stick"]=true}}
+UtilSwapDB={saved={},sets={ride={"Carrot on a Stick"},skin={"Gardening Gloves"}},bar={},seenDefaults={["skin:gardening gloves"]=true,["legacy:dualzulian"]=true,["legacy:nefstrip"]=true,["ride:carrot on a stick"]=true}}
 fire("VARIABLES_LOADED") US2=UtilSwap US2.BarRefresh()
 check(btn(2).icon.tex=="Icon60896","skin button shows skinner icon")
 cmd("skin") US2.BarRefresh() check(btn(2).icon.tex=="Icon60896","icon kept while skinner equipped")
@@ -315,11 +315,11 @@ cmd("icon skin Gardening Gloves") US2.BarRefresh() check(btn(2).icon.tex=="Icon4
 cmd("icon skin") US2.BarRefresh() check(btn(2).icon.tex=="Icon42095" and UtilSwapDB.icons.skin==nil,"/us icon reset -> first item")
 fire("VARIABLES_LOADED") check(UtilSwapDB.icons.skin==nil,"icon reset sticks after reload")
 -- ===== BoE riding gear, per-character defaults =====
-charName="Abao" reset() inv[8]=L(19906) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) boundIds={}
-UtilSwapDB={saved={},sets={ride={"Carrot on a Stick"},skin={"Gardening Gloves","Shadowforge Skinner"}},seenDefaults={["skin:gardening gloves"]=true,["abao:dualzulian"]=true,["abao:nefstrip"]=true,["ride:carrot on a stick"]=true,["skin:shadowforge skinner"]=true,["-skin:shadowforge skinner"]=true,["skin:zulian slicer"]=true,["icon3:skin"]=true},bar={}}
+charName="Legacy" reset() inv[8]=L(19906) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) boundIds={}
+UtilSwapDB={saved={},sets={ride={"Carrot on a Stick"},skin={"Gardening Gloves","Shadowforge Skinner"}},seenDefaults={["skin:gardening gloves"]=true,["legacy:dualzulian"]=true,["legacy:nefstrip"]=true,["ride:carrot on a stick"]=true,["skin:shadowforge skinner"]=true,["-skin:shadowforge skinner"]=true,["skin:zulian slicer"]=true,["icon3:skin"]=true},bar={}}
 fire("VARIABLES_LOADED")
 UtilSwapDB.sets.skin={"Gardening Gloves"}
-check(table.getn(UtilSwapDB.sets.ride)==3 and UtilSwapDB.sets.ride[2]=="Primalist's Gloves" and UtilSwapDB.sets.ride[3]=="Walking Boots","Abao: riding gloves+boots added to ride")
+check(table.getn(UtilSwapDB.sets.ride)==3 and UtilSwapDB.sets.ride[2]=="Primalist's Gloves" and UtilSwapDB.sets.ride[3]=="Walking Boots","Legacy: riding gloves+boots added to ride")
 bindMode="sync" msgs={} cmd("ride") tick(1.1)
 check(nm(10)=="Primalist's Gloves" and nm(8)=="Walking Boots" and nm(14)=="Carrot on a Stick" and not popups.EQUIP_BIND and boundIds[81061] and boundIds[4660],"BoE first equip (sync confirm): bound automatically, no popup left")
 check(UtilSwapDB.saved[8].name=="Blooddrenched Footpads" and UtilSwapDB.saved[10].name=="Gloves of the Tormented","combat boots+gloves remembered")
@@ -339,14 +339,14 @@ cmd("ride") check(nm(10)=="Gloves of the Tormented" and nm(8)=="Blooddrenched Fo
 -- unrelated bind popup (e.g. user equips some other BoE by hand) is NOT auto accepted
 bindMode="sync" popups={} UtilSwapFrame.OnEvent() event="EQUIP_BIND_CONFIRM" arg1=5 popups.EQUIP_BIND=true UtilSwapFrame.OnEvent()
 check(popups.EQUIP_BIND,"foreign bind popup left for the user")
--- other character: no Abao items, no noise
-charName="Bullbull" reset() UtilSwapDB={} fire("VARIABLES_LOADED") check(table.getn(UtilSwapDB.sets.ride)==1,"other char: no Abao items added")
+-- other character: no Legacy items, no noise
+charName="Other" reset() UtilSwapDB={} fire("VARIABLES_LOADED") check(table.getn(UtilSwapDB.sets.ride)==1,"other char: no Legacy items added")
 -- ===== nef spare gun =====
-charName="Abao" reset() inv[16]=L(19854) inv[18]=L(19853,664) bags[2][12]=L(2904) bags[2][7]=L(60896) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) inv[8]=L(19906)
+charName="Legacy" reset() inv[16]=L(19854) inv[18]=L(19853,664) bags[2][12]=L(2904) bags[2][7]=L(60896) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) inv[8]=L(19906)
 boundIds={[81061]=true,[4660]=true}
 UtilSwapDB={} fire("VARIABLES_LOADED")
 UtilSwapDB.sets.skin={"Gardening Gloves"}
-check(UtilSwapDB.strip.nef and UtilSwapDB.strip.nef[1]==18 and UtilSwapDB.sets.nef==nil,"fresh Abao: nef is a strip set")
+check(UtilSwapDB.strip.nef and UtilSwapDB.strip.nef[1]==18 and UtilSwapDB.sets.nef==nil,"fresh Legacy: nef is a strip set")
 UtilSwapDB.strip={} UtilSwapDB.sets.nef={"Daryl's Hunting Rifle"} -- old item-set tests below
 check(UtilSwapDB.sets.nef[1]=="Daryl's Hunting Rifle","generic weapon set")
 check(UtilSwap.WeaponOnly("nef") and not UtilSwap.WeaponOnly("skin") and not UtilSwap.WeaponOnly("ride"),"weapon-only detection")
@@ -367,10 +367,10 @@ cmd("nef") check(nm(18)=="Gurubashi Dwarf Destroyer","nef off")
 do local db=UtilSwapDB dofile("./UtilSwap.lua") dofile("./UtilSwapConfig.lua") F=UtilSwapFrame UtilSwapDB=db fire("VARIABLES_LOADED") end
 local found=false for i=1,3 do local b=_G["UtilSwapBarButton"..i] if b and b.set=="nef" then found=true end end
 check(found,"bar has nef button")
-charName="Bullbull" reset() UtilSwapDB={} fire("VARIABLES_LOADED") check(UtilSwapDB.sets.nef==nil,"other char: no nef set")
+charName="Other" reset() UtilSwapDB={} fire("VARIABLES_LOADED") check(UtilSwapDB.sets.nef==nil,"other char: no nef set")
 -- ===== nef with melee =====
-charName="Abao" reset() inv[16]=L(19854) inv[18]=L(19853,664) bags[2][12]=L(2904) bags[2][13]=L(2000) bags[2][7]=L(60896) inv[8]=L(19906)
-UtilSwapDB={sets={ride={"Carrot on a Stick"},skin={"Gardening Gloves","Shadowforge Skinner"},nef={"Daryl's Hunting Rifle"}},saved={},seenDefaults={["nef:daryl's hunting rifle"]=true,["skin:gardening gloves"]=true,["abao:dualzulian"]=true,["abao:nefstrip"]=true,["ride:carrot on a stick"]=true,["skin:shadowforge skinner"]=true,["-skin:shadowforge skinner"]=true,["skin:zulian slicer"]=true,["icon3:skin"]=true,["ride:primalist's gloves"]=true,["ride:walking boots"]=true}}
+charName="Legacy" reset() inv[16]=L(19854) inv[18]=L(19853,664) bags[2][12]=L(2904) bags[2][13]=L(2000) bags[2][7]=L(60896) inv[8]=L(19906)
+UtilSwapDB={sets={ride={"Carrot on a Stick"},skin={"Gardening Gloves","Shadowforge Skinner"},nef={"Daryl's Hunting Rifle"}},saved={},seenDefaults={["nef:daryl's hunting rifle"]=true,["skin:gardening gloves"]=true,["legacy:dualzulian"]=true,["legacy:nefstrip"]=true,["ride:carrot on a stick"]=true,["skin:shadowforge skinner"]=true,["-skin:shadowforge skinner"]=true,["skin:zulian slicer"]=true,["icon3:skin"]=true,["ride:primalist's gloves"]=true,["ride:walking boots"]=true}}
 fire("VARIABLES_LOADED") UtilSwapDB.sets.nef[2]="Archeus" check(UtilSwapDB.strip.nef==nil,"nefstrip already seen: item set kept")
 check(UtilSwap.WeaponOnly("nef"),"nef still weapon-only")
 combat=true cmd("nef") check(nm(18)=="Daryl's Hunting Rifle" and nm(16)=="Archeus","combat: gun + Archeus on in one press")
@@ -381,20 +381,20 @@ cmd("nef") check(nm(16)=="Archeus" and nm(18)=="Daryl's Hunting Rifle" and nm(10
 cmd("nef") check(nm(16)=="Shadowforge Skinner" or nm(16)=="Zin'rokh, Destroyer of Worlds","nef off returns to previous state")
 cmd("back") check(nm(16)=="Zin'rokh, Destroyer of Worlds" and next(UtilSwapDB.saved)==nil,"back: Zin'rokh")
 -- ===== auto ride on mount =====
-local function abaoRide() return nm(10)=="Primalist's Gloves" and nm(8)=="Walking Boots" and nm(14)=="Carrot on a Stick" end
+local function rideGearOn() return nm(10)=="Primalist's Gloves" and nm(8)=="Walking Boots" and nm(14)=="Carrot on a Stick" end
 local function autoTick() now=now+0.3 event="PLAYER_AURAS_CHANGED" UtilSwapAuto.OnEvent() UtilSwapAuto.OnUpdate() end
 local function settle() for i=1,8 do autoTick() tick(0.3) end end
 local MOUNT={"Swift Brown Ram","Increases speed by 100%."}
 local TURTLE={"Riding Turtle","Slow and steady..."}
 local CHEETAH={"Aspect of the Cheetah","Increases movement speed by 30%."}
-charName="Abao" reset() inv[8]=L(19906) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) boundIds={[81061]=true,[4660]=true}
+charName="Legacy" reset() inv[8]=L(19906) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) boundIds={[81061]=true,[4660]=true}
 buffs={} UtilSwapDB={} fire("VARIABLES_LOADED") settle()
 check(combatGear() and UtilSwapDB.auto==true,"auto on by default, unmounted: nothing")
 buffs={CHEETAH} settle() check(combatGear(),"cheetah is not a mount")
-buffs={CHEETAH,MOUNT} msgs={} settle() check(abaoRide() and nm(8)=="Walking Boots" and not has("on:"),"mount -> riding gear, quiet")
+buffs={CHEETAH,MOUNT} msgs={} settle() check(rideGearOn() and nm(8)=="Walking Boots" and not has("on:"),"mount -> riding gear, quiet")
 buffs={CHEETAH} settle() check(combatGear() and nm(8)=="Blooddrenched Footpads","dismount -> combat gear")
-buffs={TURTLE} settle() check(abaoRide(),"turtle mount text detected")
-buffs={} combat=true msgs={} settle() check(abaoRide() and has("as soon as combat ends"),"knocked off in combat: queued")
+buffs={TURTLE} settle() check(rideGearOn(),"turtle mount text detected")
+buffs={} combat=true msgs={} settle() check(rideGearOn() and has("as soon as combat ends"),"knocked off in combat: queued")
 combat=false fire("PLAYER_REGEN_ENABLED") settle() check(combatGear(),"combat ends: combat gear")
 -- mount then dismount quickly (during verify)
 buffs={MOUNT} autoTick() buffs={} autoTick() settle() check(combatGear(),"quick mount/dismount ends in combat gear")
@@ -404,24 +404,24 @@ taxi=true buffs={MOUNT} settle() check(combatGear(),"taxi: no swap") taxi=false 
 buffs={MOUNT} settle() cmd("back") settle() check(combatGear(),"manual back while mounted respected")
 buffs={} settle() check(combatGear(),"dismount after manual back: still combat")
 -- skin then mount
-cmd("skin") buffs={MOUNT} settle() check(abaoRide(),"skin gear on, mount -> ride") buffs={} settle() check(combatGear(),"dismount -> combat (not skin)")
+cmd("skin") buffs={MOUNT} settle() check(rideGearOn(),"skin gear on, mount -> ride") buffs={} settle() check(combatGear(),"dismount -> combat (not skin)")
 -- in combat while mounted (pulled on mount), mount buff stays: no change, ride stays
-buffs={MOUNT} settle() combat=true settle() check(abaoRide(),"mounted in combat: no change") combat=false fire("PLAYER_REGEN_ENABLED") settle()
+buffs={MOUNT} settle() combat=true settle() check(rideGearOn(),"mounted in combat: no change") combat=false fire("PLAYER_REGEN_ENABLED") settle()
 buffs={} settle() check(combatGear(),"then dismount -> combat")
 -- auto off
 msgs={} cmd("auto off") buffs={MOUNT} settle() check(combatGear() and has("riding gear off"),"auto off: nothing") buffs={} settle() cmd("auto on")
 -- login mounted (reload while mounted)
 buffs={MOUNT} local db=UtilSwapDB dofile("./UtilSwap.lua") dofile("./UtilSwapConfig.lua") F=UtilSwapFrame UtilSwapDB=db fire("VARIABLES_LOADED") settle()
-check(abaoRide(),"reload while mounted -> ride")
+check(rideGearOn(),"reload while mounted -> ride")
 buffs={} settle() check(combatGear() and true,"dismount -> combat, nothing lost")
 -- ===== dual skinning knives =====
-charName="Abao" reset() inv[16]=L(19854) inv[18]=L(19350) bags[2][7]=L(60896) bags[3][2]=L(12709) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) inv[8]=L(19906)
+charName="Legacy" reset() inv[16]=L(19854) inv[18]=L(19350) bags[2][7]=L(60896) bags[3][2]=L(12709) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) inv[8]=L(19906)
 ITEMS[19350]={name="Heartstriker",loc="INVTYPE_RANGEDRIGHT"} boundIds={[81061]=true,[4660]=true}
 UtilSwapDB={sets={skin={"Gardening Gloves","Shadowforge Skinner"},ride={"Carrot on a Stick","Primalist's Gloves","Walking Boots"},nef={"Daryl's Hunting Rifle","Archeus"}},saved={},auto=true,
- seenDefaults={["skin:gardening gloves"]=true,["abao:dualzulian"]=true,["abao:nefstrip"]=true,["skin:shadowforge skinner"]=true,["-skin:shadowforge skinner"]=true,["skin:zulian slicer"]=true,["icon3:skin"]=true,["ride:carrot on a stick"]=true,["ride:primalist's gloves"]=true,["ride:walking boots"]=true,["nef:archeus"]=true,["nef:daryl's hunting rifle"]=true,["icon:skin"]=true}}
+ seenDefaults={["skin:gardening gloves"]=true,["legacy:dualzulian"]=true,["legacy:nefstrip"]=true,["skin:shadowforge skinner"]=true,["-skin:shadowforge skinner"]=true,["skin:zulian slicer"]=true,["icon3:skin"]=true,["ride:carrot on a stick"]=true,["ride:primalist's gloves"]=true,["ride:walking boots"]=true,["nef:archeus"]=true,["nef:daryl's hunting rifle"]=true,["icon:skin"]=true}}
 fire("VARIABLES_LOADED")
 local sk=UtilSwapDB.sets.skin
-check(table.getn(sk)==2 and sk[1]=="Shadowforge Skinner" and sk[2]=="Finkle's Skinner","Abao skin set: gloves removed, Finkle added")
+check(table.getn(sk)==2 and sk[1]=="Shadowforge Skinner" and sk[2]=="Finkle's Skinner","Legacy skin set: gloves removed, Finkle added")
 msgs={} cmd("skin") check(nm(16)=="Finkle's Skinner" and nm(17)=="Shadowforge Skinner" and nm(10)=="Gloves of the Tormented" and not has("ERR"),"skin: Finkle main hand, Shadowforge off hand, gloves untouched")
 check(bags[3][2] and idOf(bags[3][2])==19854,"Zin'rokh went to Finkle's bag slot")
 msgs={} cmd("skin") check(nm(16)=="Zin'rokh, Destroyer of Worlds" and inv[17]==nil and next(UtilSwapDB.saved)==nil and not has("ERR"),"skin off: off hand removed first, 2H back")
@@ -437,24 +437,24 @@ cmd("back") check(nm(10)=="Gloves of the Tormented" and next(UtilSwapDB.saved)==
 -- only Shadowforge owned (Finkle banked): goes to main hand
 bags[3][2]=nil cmd("skin") check(nm(16)=="Shadowforge Skinner" and inv[17]==nil,"only one knife: main hand") cmd("skin") check(nm(16)=="Zin'rokh, Destroyer of Worlds","back")
 -- ===== upgrade case: Shadowforge already in main hand from the old skin set =====
-charName="Abao" reset() inv[16]=L(60896) inv[10]=L(42095,865) bags[2][7]=L(19854) bags[3][2]=L(12709) bags[2][8]=L(22715,1843) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) inv[8]=L(19906)
+charName="Legacy" reset() inv[16]=L(60896) inv[10]=L(42095,865) bags[2][7]=L(19854) bags[3][2]=L(12709) bags[2][8]=L(22715,1843) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) inv[8]=L(19906)
 UtilSwapDB={sets={skin={"Gardening Gloves","Shadowforge Skinner"},ride={"Carrot on a Stick","Primalist's Gloves","Walking Boots"},nef={"Daryl's Hunting Rifle","Archeus"}},
  saved={[16]={istr="item:19854:0:0:0",id=19854,name="Zin'rokh, Destroyer of Worlds"},[10]={istr="item:22715:1843:0:0",id=22715,name="Gloves of the Tormented"}},auto=true,state="skin",
- seenDefaults={["skin:gardening gloves"]=true,["abao:dualzulian"]=true,["abao:nefstrip"]=true,["skin:shadowforge skinner"]=true,["-skin:shadowforge skinner"]=true,["skin:zulian slicer"]=true,["icon3:skin"]=true,["ride:carrot on a stick"]=true,["ride:primalist's gloves"]=true,["ride:walking boots"]=true,["nef:archeus"]=true,["nef:daryl's hunting rifle"]=true,["icon:skin"]=true}}
+ seenDefaults={["skin:gardening gloves"]=true,["legacy:dualzulian"]=true,["legacy:nefstrip"]=true,["skin:shadowforge skinner"]=true,["-skin:shadowforge skinner"]=true,["skin:zulian slicer"]=true,["icon3:skin"]=true,["ride:carrot on a stick"]=true,["ride:primalist's gloves"]=true,["ride:walking boots"]=true,["nef:archeus"]=true,["nef:daryl's hunting rifle"]=true,["icon:skin"]=true}}
 fire("VARIABLES_LOADED")
 msgs={} cmd("skin") tick(1.1) tick(1.1)
 check(nm(16)=="Finkle's Skinner" and nm(17)=="Shadowforge Skinner" and nm(10)=="Gloves of the Tormented" and not has("ERR"),"old state: knife moved to off hand, Finkle main, gloves back")
 check(UtilSwapDB.saved[16].name=="Zin'rokh, Destroyer of Worlds" and UtilSwapDB.saved[17]=="empty","originals intact")
 msgs={} cmd("skin") check(nm(16)=="Zin'rokh, Destroyer of Worlds" and inv[17]==nil and next(UtilSwapDB.saved)==nil and not has("ERR"),"skin off -> Zin'rokh back, off hand empty")
 -- ===== dismount into combat, regen swap refused / feign death =====
-charName="Abao" reset() inv[16]=L(19854) inv[8]=L(19906) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) boundIds={[81061]=true,[4660]=true}
+charName="Legacy" reset() inv[16]=L(19854) inv[8]=L(19906) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) boundIds={[81061]=true,[4660]=true}
 buffs={} UtilSwapDB={} fire("VARIABLES_LOADED") UtilSwapDB.sets.skin={"Gardening Gloves"} settle()
-buffs={MOUNT} settle() check(abaoRide(),"mounted in dungeon: ride gear")
+buffs={MOUNT} settle() check(rideGearOn(),"mounted in dungeon: ride gear")
 -- dismount and combat start together
-combat=true buffs={} settle() check(abaoRide(),"in combat: still ride gear (armor can't change)")
+combat=true buffs={} settle() check(rideGearOn(),"in combat: still ride gear (armor can't change)")
 -- feign death: regen fires but the server still refuses armor swaps
 serverRefuse=true combat=false fire("PLAYER_REGEN_ENABLED") UtilSwapAuto.OnEvent() settle()
-check(abaoRide(),"refused swap: still ride gear")
+check(rideGearOn(),"refused swap: still ride gear")
 combat=true settle() serverRefuse=false combat=false event="PLAYER_REGEN_ENABLED" UtilSwapAuto.OnEvent() fire("PLAYER_REGEN_ENABLED") for i=1,20 do autoTick() tick(0.3) end
 check(combatGear() and UtilSwapDB.autoRide==nil,"after real combat end: safety net puts combat gear back")
 -- verify the net gives up after 3 tries and does not spam
@@ -464,12 +464,12 @@ check(n<=3,"gives up after 3 tries ("..n.." messages)")
 serverRefuse=false combat=true settle() combat=false event="PLAYER_REGEN_ENABLED" UtilSwapAuto.OnEvent() fire("PLAYER_REGEN_ENABLED") for i=1,20 do autoTick() tick(0.3) end
 check(combatGear(),"next combat-free period: retried and fixed")
 -- manual ride while unmounted is respected (no auto revert)
-cmd("ride") for i=1,20 do autoTick() tick(0.3) end check(abaoRide(),"manual ride unmounted: kept")
+cmd("ride") for i=1,20 do autoTick() tick(0.3) end check(rideGearOn(),"manual ride unmounted: kept")
 cmd("ride")
 -- ===== Zulian Slicer replaces Shadowforge =====
-charName="Abao" reset() inv[16]=L(19854) bags[2][7]=L(60896) bags[3][2]=L(12709) bags[3][3]=L(19901) inv[8]=L(19906)
+charName="Legacy" reset() inv[16]=L(19854) bags[2][7]=L(60896) bags[3][2]=L(12709) bags[3][3]=L(19901) inv[8]=L(19906)
 UtilSwapDB={sets={skin={"Shadowforge Skinner","Finkle's Skinner"},ride={"Carrot on a Stick"},nef={"Daryl's Hunting Rifle","Archeus"}},saved={},auto=true,icons={skin="Shadowforge Skinner"},
- seenDefaults={["skin:gardening gloves"]=true,["abao:dualzulian"]=true,["abao:nefstrip"]=true,["-skin:gardening gloves"]=true,["skin:shadowforge skinner"]=true,["skin:finkle's skinner"]=true,["ride:carrot on a stick"]=true,["ride:primalist's gloves"]=true,["ride:walking boots"]=true,["nef:archeus"]=true,["nef:daryl's hunting rifle"]=true,["icon:skin"]=true}}
+ seenDefaults={["skin:gardening gloves"]=true,["legacy:dualzulian"]=true,["legacy:nefstrip"]=true,["-skin:gardening gloves"]=true,["skin:shadowforge skinner"]=true,["skin:finkle's skinner"]=true,["ride:carrot on a stick"]=true,["ride:primalist's gloves"]=true,["ride:walking boots"]=true,["nef:archeus"]=true,["nef:daryl's hunting rifle"]=true,["icon:skin"]=true}}
 fire("VARIABLES_LOADED")
 local sk=UtilSwapDB.sets.skin
 check(table.getn(sk)==2 and sk[1]=="Finkle's Skinner" and sk[2]=="Zulian Slicer" and UtilSwapDB.icons.skin=="Zulian Slicer","skin set: Finkle + Zulian, icon Zulian")
@@ -481,7 +481,7 @@ UtilSwapDB.saved={[16]={istr="item:19854:0:0:0",id=19854,name="Zin'rokh, Destroy
 cmd("skin") check(nm(17)=="Zulian Slicer" and UtilSwapDB.saved[17]=="empty","old knife swapped out, not remembered")
 cmd("skin") check(nm(16)=="Zin'rokh, Destroyer of Worlds" and inv[17]==nil,"back: Zin'rokh, off hand empty")
 -- ===== any button off = combat =====
-charName="Abao" reset() inv[16]=L(19854) inv[18]=L(19853,664) bags[2][12]=L(2904) bags[2][13]=L(2000) bags[3][2]=L(12709) bags[3][3]=L(19901) inv[8]=L(19906)
+charName="Legacy" reset() inv[16]=L(19854) inv[18]=L(19853,664) bags[2][12]=L(2904) bags[2][13]=L(2000) bags[3][2]=L(12709) bags[3][3]=L(19901) inv[8]=L(19906)
 UtilSwapDB={} fire("VARIABLES_LOADED")
 cmd("skin") cmd("nef") check(inv[16]==nil and inv[18]==nil and inv[17]==nil,"skin then nef: all weapons off")
 cmd("nef") check(nm(16)=="Zin'rokh, Destroyer of Worlds" and nm(18)=="Gurubashi Dwarf Destroyer" and inv[17]==nil and next(UtilSwapDB.saved)==nil,"nef off -> combat, not skin")
@@ -490,9 +490,9 @@ cmd("skin") combat=true msgs={} cmd("nef") check(inv[16]==nil and inv[17]==nil a
 cmd("nef") check(nm(16)=="Zin'rokh, Destroyer of Worlds" and nm(18)=="Gurubashi Dwarf Destroyer","in combat: nef off -> combat weapons") combat=false fire("PLAYER_REGEN_ENABLED") tick(1.1)
 check(next(UtilSwapDB.saved)==nil,"nothing left remembered")
 -- ===== two Zulian Slicers =====
-charName="Abao" reset() inv[16]=L(19854) bags[2][5]=L(19901) bags[3][3]=L(19901) bags[3][2]=L(12709) inv[8]=L(19906)
+charName="Legacy" reset() inv[16]=L(19854) bags[2][5]=L(19901) bags[3][3]=L(19901) bags[3][2]=L(12709) inv[8]=L(19906)
 UtilSwapDB={sets={skin={"Finkle's Skinner","Zulian Slicer"},ride={"Carrot on a Stick"},nef={"Daryl's Hunting Rifle","Archeus"}},saved={},auto=true,icons={skin="Zulian Slicer"},
- seenDefaults={["abao:nefstrip"]=true,["skin:gardening gloves"]=true,["-skin:gardening gloves"]=true,["skin:shadowforge skinner"]=true,["-skin:shadowforge skinner"]=true,["skin:finkle's skinner"]=true,["skin:zulian slicer"]=true,["ride:carrot on a stick"]=true,["ride:primalist's gloves"]=true,["ride:walking boots"]=true,["nef:archeus"]=true,["nef:daryl's hunting rifle"]=true,["icon:skin"]=true,["icon3:skin"]=true}}
+ seenDefaults={["legacy:nefstrip"]=true,["skin:gardening gloves"]=true,["-skin:gardening gloves"]=true,["skin:shadowforge skinner"]=true,["-skin:shadowforge skinner"]=true,["skin:finkle's skinner"]=true,["skin:zulian slicer"]=true,["ride:carrot on a stick"]=true,["ride:primalist's gloves"]=true,["ride:walking boots"]=true,["nef:archeus"]=true,["nef:daryl's hunting rifle"]=true,["icon:skin"]=true,["icon3:skin"]=true}}
 fire("VARIABLES_LOADED")
 local sk=UtilSwapDB.sets.skin
 check(table.getn(sk)==2 and sk[1]=="Zulian Slicer" and sk[2]=="Zulian Slicer" and UtilSwapDB.retired["finkle's skinner"],"skin set = 2x Zulian, Finkle retired")
@@ -514,7 +514,7 @@ reset() inv[16]=L(19854) bags[2][5]=L(19901) UtilSwapDB.saved={}
 cmd("skin") check(nm(16)=="Zulian Slicer" and inv[17]==nil and UtilSwap.IsOn("skin"),"one Zulian owned: main hand, counts as on")
 cmd("skin") check(nm(16)=="Zin'rokh, Destroyer of Worlds","off")
 -- ===== new dual-wield combat weapons =====
-charName="Abao" reset() inv[16]=L(19859) inv[17]=L(19866) inv[18]=L(19350) bags[2][5]=L(19901) bags[3][3]=L(19901) bags[2][13]=L(2000) bags[2][12]=L(2904) inv[8]=L(19906)
+charName="Legacy" reset() inv[16]=L(19859) inv[17]=L(19866) inv[18]=L(19350) bags[2][5]=L(19901) bags[3][3]=L(19901) bags[2][13]=L(2000) bags[2][12]=L(2904) inv[8]=L(19906)
 UtilSwapDB={} fire("VARIABLES_LOADED")
 msgs={} cmd("skin") check(nm(16)=="Zulian Slicer" and nm(17)=="Zulian Slicer" and UtilSwapDB.saved[16].name=="Fang of the Faceless" and UtilSwapDB.saved[17].name=="Warblade of the Hakkari","skin: two Zulians, Fang + Warblade remembered")
 cmd("skin") check(nm(16)=="Fang of the Faceless" and nm(17)=="Warblade of the Hakkari" and next(UtilSwapDB.saved)==nil and not has("ERR"),"off: Fang + Warblade back")
@@ -526,7 +526,7 @@ cmd("skin") cmd("nef") check(inv[16]==nil and inv[17]==nil and inv[18]==nil,"ski
 local w=0 for b=0,4 do for s2=1,BAGSIZE[b] do if bags[b][s2] and idOf(bags[b][s2])==19901 then w=w+1 end end end check(w==2,"both Zulians in bags")
 
 -- ===== strip: full bags, ride gear, auto =====
-charName="Abao" reset() inv[16]=L(19859) inv[17]=L(19866) inv[18]=L(19350) inv[8]=L(19906) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) boundIds={[81061]=true,[4660]=true}
+charName="Legacy" reset() inv[16]=L(19859) inv[17]=L(19866) inv[18]=L(19350) inv[8]=L(19906) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) boundIds={[81061]=true,[4660]=true}
 UtilSwapDB={} fire("VARIABLES_LOADED")
 local function fill(leave) local n=0 for b=0,4 do if b~=1 then for s2=1,BAGSIZE[b] do if not bags[b][s2] then if n<leave then n=n+1 else bags[b][s2]=L(6948) end end end end end end
 local saveBags={} for b=0,4 do saveBags[b]={} for k,v in pairs(bags[b]) do saveBags[b][k]=v end end
@@ -553,22 +553,22 @@ do local db=UtilSwapDB dofile("./UtilSwap.lua") dofile("./UtilSwapConfig.lua") F
 local nb for i=1,3 do local b=_G["UtilSwapBarButton"..i] if b and b.set=="nef" then nb=b end end
 check(nb~=nil,"bar has nef button") UtilSwap.BarRefresh() check(nb and nb.icon.tex=="Interface\\Icons\\Ability_Warrior_Disarm","nef icon = disarm")
 -- other chars get no strip set
-charName="Bullbull" reset() UtilSwapDB={} fire("VARIABLES_LOADED") check(next(UtilSwapDB.strip)==nil,"other char: no strip set")
+charName="Other" reset() UtilSwapDB={} fire("VARIABLES_LOADED") check(next(UtilSwapDB.strip)==nil,"other char: no strip set")
 
 -- ===================== 2.0: generic version =====================
 noLegacy=true
--- Bryan's real saved settings (Abao, 2026-12-27) load unchanged
-charName="Abao" reset() inv[16]=L(19859) inv[17]=L(19866) inv[18]=L(19350) inv[8]=L(19906) bags[3][1]=L(19901) bags[3][2]=L(19901) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) boundIds={[81061]=true,[4660]=true}
-UtilSwapDB={auto=true,seenDefaults={["abao:nefstrip"]=true},icons={skin="Zulian Slicer"},retired={["finkle's skinner"]=true,["archeus"]=true},saved={},
+-- settings saved by 1.10 load unchanged
+charName="Legacy" reset() inv[16]=L(19859) inv[17]=L(19866) inv[18]=L(19350) inv[8]=L(19906) bags[3][1]=L(19901) bags[3][2]=L(19901) bags[2][10]=L(81061,930) bags[2][11]=L(4660,464) boundIds={[81061]=true,[4660]=true}
+UtilSwapDB={auto=true,seenDefaults={["legacy:nefstrip"]=true},icons={skin="Zulian Slicer"},retired={["finkle's skinner"]=true,["archeus"]=true},saved={},
  strip={nef={18,16,17}},sets={ride={"Carrot on a Stick","Primalist's Gloves","Walking Boots"},skin={"Zulian Slicer","Zulian Slicer"}},bar={x=10,y=20,point="TOPLEFT",rel="TOPLEFT"}}
 msgs={} fire("VARIABLES_LOADED")
-local nm3=UtilSwap.SetNames() check(table.concat(nm3,",")=="ride,skin,nef","Bryan: bar order ride, skin, nef")
-check(not has("first gear set") and table.getn(UtilSwapDB.sets.skin)==2 and UtilSwapDB.strip.nef[1]==18 and UtilSwapDB.bar.x==10,"Bryan: settings untouched, no welcome text")
-cmd("skin") check(nm(16)=="Zulian Slicer" and nm(17)=="Zulian Slicer","Bryan: skin still works") cmd("skin")
-cmd("nef") check(inv[18]==nil and inv[16]==nil,"Bryan: nef still strips") cmd("nef") check(nm(18)=="Heartstriker" and nm(16)=="Fang of the Faceless","Bryan: nef back")
+local nm3=UtilSwap.SetNames() check(table.concat(nm3,",")=="ride,skin,nef","1.10 settings: bar order ride, skin, nef")
+check(not has("first gear set") and table.getn(UtilSwapDB.sets.skin)==2 and UtilSwapDB.strip.nef[1]==18 and UtilSwapDB.bar.x==10,"1.10 settings: settings untouched, no welcome text")
+cmd("skin") check(nm(16)=="Zulian Slicer" and nm(17)=="Zulian Slicer","1.10 settings: skin still works") cmd("skin")
+cmd("nef") check(inv[18]==nil and inv[16]==nil,"1.10 settings: nef still strips") cmd("nef") check(nm(18)=="Heartstriker" and nm(16)=="Fang of the Faceless","1.10 settings: nef back")
 UtilSwap_RunButton(2) tick(1.1) check(nm(16)=="Zulian Slicer","key 'bar button 2' = skin") UtilSwap_RunButton(2) tick(1.1)
--- a friend: fresh character, no sets
-charName="Friend" reset() UtilSwapDB=nil msgs={} fire("VARIABLES_LOADED")
+-- new user: fresh character, no sets
+charName="Newbie" reset() UtilSwapDB=nil msgs={} fire("VARIABLES_LOADED")
 check(has("first gear set") and next(UtilSwapDB.sets)==nil and next(UtilSwapDB.strip)==nil,"fresh: no sets, welcome text")
 check(UtilSwapBar.shown==false,"fresh: bar hidden while there are no sets")
 check(UtilSwapDB.auto==false,"fresh: auto-on-mount off until ticked")
