@@ -1,0 +1,14 @@
+<Bindings>
+  <Binding name="UTILSWAP_BACK" header="UTILSWAP">UtilSwap_Run("back")</Binding>
+  <Binding name="UTILSWAP_BUTTON1">UtilSwap_RunButton(1)</Binding>
+  <Binding name="UTILSWAP_BUTTON2">UtilSwap_RunButton(2)</Binding>
+  <Binding name="UTILSWAP_BUTTON3">UtilSwap_RunButton(3)</Binding>
+  <Binding name="UTILSWAP_BUTTON4">UtilSwap_RunButton(4)</Binding>
+  <Binding name="UTILSWAP_BUTTON5">UtilSwap_RunButton(5)</Binding>
+  <Binding name="UTILSWAP_BUTTON6">UtilSwap_RunButton(6)</Binding>
+  <Binding name="UTILSWAP_BUTTON7">UtilSwap_RunButton(7)</Binding>
+  <Binding name="UTILSWAP_BUTTON8">UtilSwap_RunButton(8)</Binding>
+  <Binding name="UTILSWAP_RIDE">UtilSwap_Run("ride")</Binding>
+  <Binding name="UTILSWAP_SKIN">UtilSwap_Run("skin")</Binding>
+  <Binding name="UTILSWAP_NEF">UtilSwap_Run("nef")</Binding>
+</Bindings>

@@ -1,0 +1,8 @@
+## Interface: 11200
+## Title: UtilSwap
+## Notes: One click to put on a gear set (riding, skinning, fishing, ...) and one click back to your combat gear. /us config
+## Author: Abao
+## Version: 2.0.0
+## SavedVariablesPerCharacter: UtilSwapDB
+UtilSwap.lua
+UtilSwapConfig.lua
