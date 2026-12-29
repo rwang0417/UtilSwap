@@ -59,6 +59,7 @@ Key bindings are under **Key Bindings > UtilSwap** (Bar button 1–8, Back to co
 | `/us auto <set>`, `/us auto off` | Set worn while mounted |
 | `/us icon <set> [item]` | Choose the button icon |
 | `/us bar`, `/us bar reset` | Show/hide or reset the bar |
+| `/us messages on`, `/us messages off` | Chat line for every swap (off by default; problems are always shown). Also **Swap messages** in `/us config` |
 | `/us reset` | Forget remembered gear |
 
 ### Notes
@@ -134,6 +135,7 @@ lua5.1 tests/test.lua
 | `/us auto <套装>`、`/us auto off` | 设置上马时换上的套装 |
 | `/us icon <套装> [物品]` | 设置按钮图标 |
 | `/us bar`、`/us bar reset` | 显示/隐藏或重置按钮条 |
+| `/us messages on`、`/us messages off` | 每次换装都在聊天框提示（默认关闭；出问题时总会提示）。也可在 `/us config` 勾选 **Swap messages** |
 | `/us reset` | 清除记住的装备 |
 
 ### 说明
@@ -201,6 +203,7 @@ lua5.1 tests/test.lua
 | `/us auto <세트>`, `/us auto off` | 탈것 탈 때 착용할 세트 |
 | `/us icon <세트> [아이템]` | 버튼 아이콘 지정 |
 | `/us bar`, `/us bar reset` | 버튼 바 표시/숨기기, 위치 초기화 |
+| `/us messages on`, `/us messages off` | 교체할 때마다 채팅 메시지 표시 (기본 꺼짐; 문제가 생기면 항상 표시). `/us config` 의 **Swap messages** 로도 설정 |
 | `/us reset` | 기억한 장비 지우기 |
 
 ### 참고

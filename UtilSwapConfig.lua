@@ -249,6 +249,9 @@ local function Build()
     US.DB().bar.hidden = not this:GetChecked()
     US.BarRebuild()
   end)
+  cfg.msgCheck = Check("UtilSwapConfigMessages", cfg, "Swap messages", 20, -350, function()
+    US.DB().verbose = this:GetChecked() and true or nil
+  end)
   cfg.unlockCheck = Check("UtilSwapConfigUnlock", cfg, "Unlock bar (drag to move)", 130, -400, function()
     US.DB().bar.unlocked = this:GetChecked() and true or nil
     US.BarRebuild()
@@ -372,6 +375,7 @@ function US.ConfigRefresh()
   end
   cfg.barCheck:SetChecked(not DB.bar.hidden)
   cfg.unlockCheck:SetChecked(DB.bar.unlocked and 1 or nil)
+  cfg.msgCheck:SetChecked(DB.verbose and 1 or nil)
 
   local strip = selected and DB.strip[selected]
   local has = selected ~= nil

@@ -129,7 +129,7 @@ dofile("./UtilSwap.lua")
 dofile("./UtilSwapConfig.lua")
 local F=UtilSwapFrame
 dofile("tests/legacy.lua")
-function fire(e) if e=="VARIABLES_LOADED" and not noLegacy then legacy() end event=e F.OnEvent() end
+function fire(e) if e=="VARIABLES_LOADED" and not noLegacy then legacy() end event=e F.OnEvent() if e=="VARIABLES_LOADED" and not noLegacy and UtilSwapDB.verbose==nil then UtilSwapDB.verbose=true end end
 function tick(dt) now=now+dt if F.shown then F.OnUpdate() end end
 function cmd(s) SlashCmdList.UTILSWAP(s) tick(1.1) end
 local fails=0
@@ -615,4 +615,17 @@ cmd("fishing") check(nm(10)=="Gardening Gloves","on") msgs={} cmd("delete fishin
 -- reload keeps everything
 do local db=UtilSwapDB dofile("./UtilSwap.lua") dofile("./UtilSwapConfig.lua") F=UtilSwapFrame UtilSwapDB=db fire("VARIABLES_LOADED") end
 check(UtilSwap.SetNames()[1]=="boss","order survives reload")
+
+-- swap messages are off by default; problems still show
+charName="Quiet" reset() UtilSwapDB=nil fire("VARIABLES_LOADED")
+check(not UtilSwapDB.verbose,"messages off by default")
+cmd("new fish2") cmd("add fish2 Gardening Gloves")
+msgs={} cmd("fish2") check(nm(10)=="Gardening Gloves" and table.getn(msgs)==0,"quiet: no chat line on swap")
+msgs={} cmd("fish2") check(nm(10)=="Gloves of the Tormented" and table.getn(msgs)==0,"quiet: no chat line on swap back")
+msgs={} cmd("fish2") tick(0) msgs={} UtilSwap_Run("fish2") check(table.getn(msgs)==0,"quiet: fast double press says nothing") tick(1.1) cmd("back")
+combat=true msgs={} cmd("fish2") check(table.getn(msgs)==0 and UtilSwap.Pending()=="fish2","quiet: combat queue silent (bar turns yellow)") combat=false fire("PLAYER_REGEN_ENABLED") tick(1.1) cmd("back")
+bags[0][1]=nil msgs={} cmd("fish2") check(has("not in your bags"),"quiet: missing item still reported")
+cmd("messages on") check(UtilSwapDB.verbose==true,"/us messages on") bags[0][1]=L(42095,865)
+msgs={} cmd("fish2") check(has("on: Gardening Gloves"),"messages on: swap reported") cmd("back")
+cmd("messages off") check(UtilSwapDB.verbose==nil,"/us messages off")
 print(fails==0 and "ALL PASS" or (fails.." FAILED"))

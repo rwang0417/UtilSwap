@@ -56,9 +56,13 @@ local checkAt = 0
 local frame = CreateFrame("Frame", "UtilSwapFrame")
 local tip = CreateFrame("GameTooltip", "UtilSwapTip", nil, "GameTooltipTemplate")
 
+-- status messages for swaps that worked or were queued: only with "/us messages on"
+-- (the bar already shows the state). Problems are always printed.
+local Info
 local function Print(msg)
   DEFAULT_CHAT_FRAME:AddMessage("|cff66ccffUtilSwap:|r " .. msg)
 end
+function Info(msg) if DB and DB.verbose then Print(msg) end end
 
 -- "|cff...|Hitem:22715:1843:0:0|h[Name]|h|r" -> "item:22715:1843:0:0", 22715, "Name"
 local function Parse(link)
@@ -174,7 +178,7 @@ end
 
 local function Busy()
   if checks and GetTime() < checkAt then
-    Print("previous swap still in progress, press again in a moment.")
+    Info("previous swap still in progress, press again in a moment.")
     return true
   end
   return false
@@ -220,7 +224,7 @@ local function CanSwapNow(action, weaponsOk)
     return false
   end
   if UnitAffectingCombat("player") and not weaponsOk then
-    if pending ~= action then Print("in combat: will do '" .. action .. "' as soon as combat ends.") end
+    if pending ~= action then Info("in combat: will do '" .. action .. "' as soon as combat ends.") end
     pending = action
     return false
   end
@@ -424,7 +428,7 @@ function US.Equip(set)
   if done == 0 and not restored then
     local any = false
     for _ in pairs(used) do any = true end
-    if any then Print("'" .. set .. "' gear is already on.") end
+    if any then Info("'" .. set .. "' gear is already on.") end
   end
   if next(used) then DB.state = set end
   deferSet = deferred and set or nil
@@ -518,13 +522,13 @@ function US.Back()
   if left then
     -- weapons are back now; armor and trinkets have to wait for the end of combat
     if table.getn(list) > 0 then
-      Print("in combat: weapons back now, the rest as soon as combat ends.")
+      Info("in combat: weapons back now, the rest as soon as combat ends.")
     else
-      Print("in combat: gear goes back as soon as combat ends.")
+      Info("in combat: gear goes back as soon as combat ends.")
     end
     pending = "back"
   elseif not any then
-    Print("nothing to swap back; your combat gear is on.")
+    Info("nothing to swap back; your combat gear is on.")
   end
   if not left then DB.state, DB.prev = nil, nil end
   StartChecks(list)
@@ -627,7 +631,7 @@ function US.Strip(set)
   end
   if table.getn(off) > 0 then
     DB.state = set
-    Print("weapons off: " .. table.concat(off, ", ") .. ". Press again to put them back.")
+    Info("weapons off: " .. table.concat(off, ", ") .. ". Press again to put them back.")
   end
   if table.getn(skipped) > 0 then
     Print("|cffff6666bags full:|r " .. table.concat(skipped, ", ") .. " stayed on. Free " ..
@@ -647,7 +651,7 @@ function US.ToggleSet(set)
   end
   if not SetItems(set) then US.Equip(set) return end
   if UnitAffectingCombat("player") and not US.WeaponOnly(set) then
-    if pending ~= set then Print("in combat: will toggle '" .. set .. "' as soon as combat ends.") end
+    if pending ~= set then Info("in combat: will toggle '" .. set .. "' as soon as combat ends.") end
     pending = set
     return
   end
@@ -712,8 +716,8 @@ function VerifyList(list)
     end
   end
   if not list.quiet then
-    if table.getn(on) > 0 then Print("on: " .. table.concat(on, ", ")) end
-    if table.getn(back) > 0 then Print("back on: " .. table.concat(back, ", ")) end
+    if table.getn(on) > 0 then Info("on: " .. table.concat(on, ", ")) end
+    if table.getn(back) > 0 then Info("back on: " .. table.concat(back, ", ")) end
   end
   if table.getn(bad) > 0 then
     Print("|cffff6666did not swap:|r " .. table.concat(bad, ", ") ..
@@ -766,7 +770,7 @@ end
 
 -- ===== editing sets (used by the slash commands and the /us config window) =====
 local RESERVED = { back = 1, toggle = 1, on = 1, add = 1, del = 1, icon = 1, bar = 1, auto = 1,
-  reset = 1, config = 1, options = 1, help = 1, new = 1, delete = 1, strip = 1, farm = 1 }
+  reset = 1, config = 1, messages = 1, options = 1, help = 1, new = 1, delete = 1, strip = 1, farm = 1 }
 
 function US.Print(msg) Print(msg) end
 function US.DB() return DB end
@@ -926,7 +930,7 @@ end
 local function Help()
   Print("|cffffff00/us config|r opens the settings window. Bar: left click = set on/off, right click = combat gear, Alt+drag = move.")
   Print("/us <set>  /us back  /us new <set>  /us add <set> <item|link|slot>  /us del <set> <item>")
-  Print("/us strip <set> [ranged] [main] [off]  /us auto <set>|off  /us icon <set> [item]  /us bar [reset]  /us reset")
+  Print("/us strip <set> [ranged] [main] [off]  /us auto <set>|off  /us icon <set> [item]  /us bar [reset]  /us messages on|off  /us reset")
 end
 
 SLASH_UTILSWAP1 = "/us"
@@ -958,6 +962,11 @@ SlashCmdList["UTILSWAP"] = function(msg)
     US.SetIconItem(set, item)
     Print("icon for " .. set .. ": " .. (DB.icons[set] or "first item of the set") .. ".")
   elseif cmd == "reset" then DB.saved = {} pending = nil Print("forgot remembered gear.")
+  elseif cmd == "messages" then
+    local r = lower(rest)
+    if r == "on" then DB.verbose = true elseif r == "off" then DB.verbose = nil else DB.verbose = not DB.verbose or nil end
+    Print("chat message for every swap: " .. (DB.verbose and "on" or "off (problems are still shown)") .. ".")
+    if US.ConfigRefresh then US.ConfigRefresh() end
   elseif cmd == "new" then US.NewSet(rest)
   elseif cmd == "delete" then US.DeleteSet(lower(rest))
   elseif cmd == "strip" then
