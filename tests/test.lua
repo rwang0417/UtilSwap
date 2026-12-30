@@ -119,10 +119,16 @@ function PickupInventoryItem(s)
   if not ok then ClearCursor() return end
   if s==16 and it.loc=="INVTYPE_2HWEAPON" and inv[17] then table.insert(msgs,"ERR offhand in the way") ClearCursor() return end
   if s==17 and inv[16] and ITEMS[idOf(inv[16])].loc=="INVTYPE_2HWEAPON" then table.insert(msgs,"ERR 2H equipped") ClearCursor() return end
+  -- server: in combat each weapon put on starts a weapon-change cooldown; another one is refused
+  if combat and (s==16 or s==17 or s==18) then
+    if now < (weaponCdUntil or 0) then table.insert(msgs,"ERR cant do that right now") ClearCursor() return end
+    weaponCdUntil = now + (serverWeaponCd or 1.5)
+  end
   local old=inv[s] inv[s]=cursor.link
   if old then if cursor.from=="bag" then bags[cursor.b][cursor.s]=old else inv[cursor.s]=old end end
   cursor=nil
 end
+function UnitClass() return "X", playerClass or "WARRIOR" end
 SlashCmdList={} function setglobal(k,v) _G[k]=v end
 UISpecialFrames={} StaticPopupDialogs={} function StaticPopup_Show(w,a) popups[w]=a or true end
 dofile("./UtilSwap.lua")
@@ -131,7 +137,8 @@ local F=UtilSwapFrame
 dofile("tests/legacy.lua")
 function fire(e) if e=="VARIABLES_LOADED" and not noLegacy then legacy() end event=e F.OnEvent() if e=="VARIABLES_LOADED" and not noLegacy and UtilSwapDB.verbose==nil then UtilSwapDB.verbose=true end end
 function tick(dt) now=now+dt if F.shown then F.OnUpdate() end end
-function cmd(s) SlashCmdList.UTILSWAP(s) tick(1.1) end
+-- in combat weapons go on one per 1.5 s: let follow-up rounds run
+function cmd(s) SlashCmdList.UTILSWAP(s) tick(1.1) if combat then for _=1,6 do tick(0.8) end end end
 local fails=0
 function check(c,label) if c then print("PASS "..label) else fails=fails+1 print("FAIL "..label) for _,m in ipairs(msgs) do print("   msg: "..m) end end end
 function has(p) for _,m in ipairs(msgs) do if string.find(m,p,1,true) then return true end end return false end
@@ -628,4 +635,24 @@ bags[0][1]=nil msgs={} cmd("fish2") check(has("not in your bags"),"quiet: missin
 cmd("messages on") check(UtilSwapDB.verbose==true,"/us messages on") bags[0][1]=L(42095,865)
 msgs={} cmd("fish2") check(has("on: Gardening Gloves"),"messages on: swap reported") cmd("back")
 cmd("messages off") check(UtilSwapDB.verbose==nil,"/us messages off")
+
+-- in combat the server takes one weapon per 1.5 s: weapons go back one per round
+charName="Hunter" reset() UtilSwapDB=nil fire("VARIABLES_LOADED") playerClass="HUNTER"
+inv[16]=L(19859) inv[17]=L(19866) inv[18]=L(19350)
+cmd("new nef") cmd("strip nef ranged main off")
+combat=true msgs={} SlashCmdList.UTILSWAP("nef") tick(1.1) check(inv[16]==nil and inv[17]==nil and inv[18]==nil,"combat strip: all three off at once")
+tick(2) msgs={} SlashCmdList.UTILSWAP("nef") check(nm(18)=="Heartstriker" and inv[16]==nil and inv[17]==nil,"combat: hunter gets the bow back first")
+tick(1.1) check(inv[16]==nil,"combat: main hand waits for the weapon cooldown")
+SlashCmdList.UTILSWAP("nef") check(inv[16]==nil and inv[18]~=nil,"combat: press during the wait does not strip again")
+tick(0.8) check(nm(16)=="Fang of the Faceless" and inv[17]==nil,"combat: main hand next")
+tick(1.9) check(nm(17)=="Warblade of the Hakkari","combat: off hand last")
+tick(1.9) check(next(UtilSwapDB.saved)==nil and not has("did not swap") and not has("ERR") and not UtilSwap.IsOn("nef"),"combat: all back, nothing left, no errors")
+-- server cooldown longer than expected: refused weapon is retried quietly
+serverWeaponCd=2.5 tick(3)
+msgs={} cmd("nef") check(inv[16]==nil and inv[18]==nil,"combat strip again")
+msgs={} cmd("nef") for _=1,8 do tick(1) end
+check(nm(16)=="Fang of the Faceless" and nm(17)=="Warblade of the Hakkari" and nm(18)=="Heartstriker" and next(UtilSwapDB.saved)==nil and not has("did not swap"),"slow server: refused weapons retried until all back")
+serverWeaponCd=nil playerClass=nil combat=false fire("PLAYER_REGEN_ENABLED") tick(1.1)
+-- out of combat everything goes back in one round
+cmd("nef") msgs={} SlashCmdList.UTILSWAP("nef") check(nm(16)=="Fang of the Faceless" and nm(17)=="Warblade of the Hakkari" and nm(18)=="Heartstriker","out of combat: all three back at once") tick(1.1)
 print(fails==0 and "ALL PASS" or (fails.." FAILED"))

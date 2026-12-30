@@ -17,7 +17,8 @@
 -- Safety rules:
 --   * Armor and trinkets cannot be changed in combat on 1.12: the request is queued
 --     and done as soon as combat ends (a newer request replaces the queued one).
---     Weapon-only sets swap in combat.
+--     Weapon-only sets swap in combat. In combat the server allows one weapon change
+--     every 1.5 s, so several weapons go on one after another (ranged first for hunters).
 --   * Swaps are bag slot <-> equipment slot exchanges, so full bags rarely matter.
 --     Only a slot that was empty before needs a free bag slot on the way back.
 --   * The original item is remembered per slot (SavedVariablesPerCharacter, with its
@@ -187,6 +188,17 @@ end
 -- weapons (main hand, off hand, ranged) may be swapped in combat on 1.12; armor may not
 local WEAPON_SLOT = { [16] = true, [17] = true, [18] = true }
 
+-- in combat every weapon put on starts a 1.5 s weapon-change cooldown on the server;
+-- a second weapon sent before it ends is refused. Weapons then go on one per round.
+local WEAPON_CD = 1.8 -- 1.5 s plus latency margin
+local weaponNext = 0
+local function WeaponReady() return not UnitAffectingCombat("player") or GetTime() >= weaponNext end
+local function WeaponUsed(slot)
+  if WEAPON_SLOT[slot] and UnitAffectingCombat("player") then weaponNext = GetTime() + WEAPON_CD end
+end
+local followBack     -- Back() has more weapons to put on after the cooldown
+local followTries = 0
+
 local function select2(a, b) return b end
 
 local function ItemLinkByName(name)
@@ -257,6 +269,7 @@ local function Swap(bag, bslot, slot)
   if boe then bindOK[slot] = GetTime() + 5 end
   PickupContainerItem(bag, bslot)
   PickupInventoryItem(slot)
+  WeaponUsed(slot)
   -- for a BoE item the cursor may still hold it until the bind is confirmed: keep it
   if CursorHasItem() and not boe then ClearCursor() end
   return boe
@@ -270,9 +283,12 @@ local quietNext = false -- automatic swaps: report only failures
 local function StartChecks(list)
   list.quiet = quietNext
   quietNext = false
-  if table.getn(list) == 0 then return end
+  local follow = followBack or deferSet
+  if table.getn(list) == 0 and not follow then return end
   checks = list
   checkAt = GetTime() + VERIFY_DELAY
+  -- a follow-up round with weapons waits for the weapon-change cooldown
+  if follow and weaponNext > checkAt and UnitAffectingCombat("player") then checkAt = weaponNext end
   frame:Show()
 end
 
@@ -362,6 +378,7 @@ function US.Equip(set)
         elseif not c17 and not DB.saved[17] then DB.saved[17] = EMPTY end
         PickupInventoryItem(16)
         PickupInventoryItem(17)
+        WeaponUsed(17)
         if CursorHasItem() then ClearCursor() end
         deferSet = set
         DB.state = set
@@ -394,6 +411,11 @@ function US.Equip(set)
           Print(name .. ": another item of this set already went into that slot; skipped.")
         elseif not slot then
           Print(name .. ": cannot swap this kind of item (" .. tostring(loc) .. ").")
+        elseif WEAPON_SLOT[slot] and not WeaponReady() then
+          -- weapon-change cooldown in combat: this one goes on next round
+          used[slot] = true
+          found = true
+          deferred = true
         elseif boeDone and IsBoE(bag, bslot) then
           -- the game shows one bind confirmation at a time: do this one next round
           used[slot] = true
@@ -424,7 +446,8 @@ function US.Equip(set)
   end
   -- utility items of another set in slots this set does not use: put the real gear back
   if offDone then used[17] = true end
-  local restored = Restore(list, used, inCombat)
+  local restored, _, more = Restore(list, used, inCombat)
+  if more then deferred = true end
   if done == 0 and not restored then
     local any = false
     for _ in pairs(used) do any = true end
@@ -446,7 +469,7 @@ end
 
 -- put remembered gear back in every remembered slot except those in keep
 function Restore(list, keep, weaponsOnly)
-  local any, left = false, false
+  local any, left, more = false, false, false
   -- off hand first: a two-hander cannot go back while an off-hand item is still worn
   local slots = {}
   for slot in pairs(DB.saved) do table.insert(slots, slot) end
@@ -457,7 +480,12 @@ function Restore(list, keep, weaponsOnly)
   -- main hand empty (weapons taken off): main hand first, unless a two-hander goes there
   local s16 = DB.saved[16]
   if not l16 and type(s16) == "table" and ({ GetItemInfo(s16.id) })[8] ~= "INVTYPE_2HWEAPON" then first = 16 end
+  -- hunters: in combat the ranged weapon matters most, so it goes back first
+  local _, class = UnitClass("player")
+  local hunter = class == "HUNTER"
   table.sort(slots, function(x, y)
+    if hunter and x == 18 then return y ~= 18 end
+    if hunter and y == 18 then return false end
     if x == first then return y ~= first end
     if y == first then return false end
     return x < y
@@ -503,6 +531,8 @@ function Restore(list, keep, weaponsOnly)
         Print(orig.name .. " (" .. SLOT_NAMES[slot] .. ") is not in your bags (bank? sold?). Will try again next time; /us reset to forget it.")
       elseif locked then
         Print(orig.name .. " is locked; try again.")
+      elseif WEAPON_SLOT[slot] and not WeaponReady() then
+        more = true -- weapon-change cooldown in combat: next round
       else
         Swap(bag, bslot, slot)
         table.insert(list, { kind = "back", slot = slot, id = orig.id, name = orig.name })
@@ -510,7 +540,7 @@ function Restore(list, keep, weaponsOnly)
     end
    end
   end
-  return any, left
+  return any, left, more
 end
 
 function US.Back()
@@ -518,7 +548,8 @@ function US.Back()
   if not CanSwapNow("back", true) then return end
   pending = nil
   local list = {}
-  local any, left = Restore(list, nil, inCombat)
+  local any, left, more = Restore(list, nil, inCombat)
+  followBack = more or nil
   if left then
     -- weapons are back now; armor and trinkets have to wait for the end of combat
     if table.getn(list) > 0 then
@@ -530,7 +561,7 @@ function US.Back()
   elseif not any then
     Info("nothing to swap back; your combat gear is on.")
   end
-  if not left then DB.state, DB.prev = nil, nil end
+  if not left and not more then DB.state, DB.prev = nil, nil end
   StartChecks(list)
 end
 
@@ -589,7 +620,7 @@ function US.FreeNormalSlots()
 end
 
 function US.StripIsOn(set)
-  if DB.state ~= set then return false end
+  if DB.state and DB.state ~= set then return false end
   for _, slot in ipairs(DB.strip[set]) do
     if DB.saved[slot] and not GetInventoryItemLink("player", slot) then return true end
   end
@@ -683,11 +714,18 @@ local function Verify()
   local list = checks
   checks = nil
   frame:Hide()
-  local d = deferSet
-  deferSet = nil
-  if list then VerifyList(list) end
-  -- finish the set after the previous bind went through
-  if d then US.Equip(d) end
+  local d, b = deferSet, followBack
+  deferSet, followBack = nil, nil
+  if list then VerifyList(list) end -- may ask for one more round (weapon refused in combat)
+  d, b = d or deferSet, b or followBack
+  deferSet, followBack = nil, nil
+  -- finish the set after the previous bind / weapon cooldown went through
+  if (d or b) and followTries < 6 then
+    followTries = followTries + 1
+    if d then US.Equip(d) else US.Back() end
+  else
+    followTries = 0
+  end
 end
 
 function VerifyList(list)
@@ -707,7 +745,12 @@ function VerifyList(list)
       good = cid == c.id
       if good then DB.saved[c.slot] = nil end
     end
-    if good then table.insert(ok, c.name) else table.insert(bad, c.name) end
+    if good then table.insert(ok, c.name)
+    elseif WEAPON_SLOT[c.slot] and c.kind ~= "off" and UnitAffectingCombat("player") and followTries < 6 then
+      -- probably refused by the weapon-change cooldown: try again next round
+      weaponNext = GetTime() + WEAPON_CD
+      if c.kind == "equip" then deferSet = deferSet or DB.state else followBack = true end
+    else table.insert(bad, c.name) end
   end
   local on, back = {}, {}
   for _, c in ipairs(list) do
